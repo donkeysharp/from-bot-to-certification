@@ -1,76 +1,92 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>From Bot to Certification</title>
   <link rel="icon" href="data:,">
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/open-sans@5/index.css">
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body class="flex h-screen flex-col">
-  <header class="flex items-center justify-between gap-4 px-6 py-3">
+  <div class="topnav flex items-center justify-between gap-4 px-5">
+    <span class="font-bold">From Bot to Certification</span>
+    <div class="flex items-center">
+      <span id="model" class="topnav-item"></span>
+      <button id="theme" type="button" class="topnav-item">Dark mode</button>
+    </div>
+  </div>
+
+  <header class="flex items-end justify-between gap-4 px-5 pt-2 pb-3">
     <div>
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <span>Acme Corp</span><span>HR assistant</span><span id="crumb" aria-current="page"></span>
+      </nav>
       <h1 class="text-2xl font-bold">Acme Corp HR Assistant</h1>
-      <p id="model" class="muted text-sm"></p>
     </div>
     <div class="flex gap-2">
+      <button id="clear" type="button" class="btn">Clear</button>
       <button id="compare" type="button" class="btn" aria-pressed="false">Compare</button>
       <button id="preflight" type="button" class="btn">Preflight</button>
-      <button id="clear" type="button" class="btn">Clear</button>
-      <button id="theme" type="button" class="btn">Light mode</button>
     </div>
   </header>
 
-  <div id="banner" class="banner mx-6 mb-2 flex items-start justify-between gap-4 px-4 py-2" role="alert" hidden>
+  <div id="banner" class="flashbar mx-5 mb-3 flex items-start justify-between gap-4 px-4 py-2" role="alert" hidden>
     <div id="banner-text"></div>
     <button id="banner-close" type="button" class="btn">Dismiss</button>
   </div>
 
-  <nav id="timeline" class="grid grid-cols-4 gap-3 px-6 pb-3" aria-label="Stages"></nav>
+  <nav id="timeline" class="panel steps mx-5 mb-3 grid grid-cols-4" aria-label="Stages"></nav>
 
-  <main class="flex min-h-0 flex-1 gap-4 px-6 pb-4">
+  <main class="flex min-h-0 flex-1 gap-4 px-5 pb-4">
     <section class="panel flex min-w-0 flex-1 flex-col">
-      <div id="compare-bar" class="line-below flex items-center gap-3 px-4 py-2" hidden>
-        <label>Left <select id="compare-left" class="field"></select></label>
-        <label>Right <select id="compare-right" class="field"></select></label>
-        <span class="muted text-sm">Each side uses its own stage settings.</span>
+      <div class="line-below flex items-center justify-between gap-3 px-5 py-2">
+        <h2 class="text-xl font-bold">Conversation</h2>
+        <div id="compare-bar" class="flex items-center gap-3" hidden>
+          <span class="muted">Each side uses its own stage settings.</span>
+          <label>Left <select id="compare-left" class="field"></select></label>
+          <label>Right <select id="compare-right" class="field"></select></label>
+        </div>
       </div>
-      <div id="chat" class="min-h-0 flex-1 overflow-y-auto p-4" aria-live="polite"></div>
-      <div class="line-above p-4">
+      <div id="chat" class="min-h-0 flex-1 overflow-y-auto px-5 py-4" aria-live="polite"></div>
+      <div class="line-above px-5 py-3">
         <div id="prompts" class="mb-3 flex flex-wrap gap-2"></div>
         <form id="form" class="flex gap-2">
           <input id="message" class="field min-w-0 flex-1" maxlength="2000" autocomplete="off"
-                 placeholder="Ask an HR question..." aria-label="Question">
-          <button id="send" type="submit" class="btn btn-primary">Send</button>
+                 placeholder="Ask an HR question" aria-label="Question">
           <button id="run3" type="button" class="btn">Run 3x</button>
+          <button id="send" type="submit" class="btn btn-primary">Send</button>
         </form>
       </div>
     </section>
 
-    <aside class="panel w-96 shrink-0 overflow-y-auto p-4">
-      <h2 class="text-xl font-bold">Exam Lens</h2>
-      <div id="lens"></div>
-      <div class="line-above mt-4 pt-4">
+    <aside class="panel w-96 shrink-0 overflow-y-auto">
+      <h2 class="line-below px-5 py-2 text-xl font-bold">Exam Lens</h2>
+      <div id="lens" class="px-5 py-3"></div>
+      <h2 class="line-above line-below px-5 py-2 text-xl font-bold">Configuration</h2>
+      <div class="px-5 py-3">
         <label for="temperature" class="flex justify-between font-bold">
           <span>Temperature</span><span id="temperature-value"></span>
         </label>
         <input id="temperature" type="range" min="0" max="1" step="0.1" class="w-full">
         <div id="system-prompt-box" class="mt-4">
-          <div class="mb-1 flex items-center justify-between">
+          <div class="mb-2 flex items-center justify-between">
             <label for="system-prompt" class="font-bold">System prompt</label>
             <button id="reset-prompt" type="button" class="btn">Reset</button>
           </div>
-          <textarea id="system-prompt" class="field w-full text-sm" rows="8" maxlength="4000"></textarea>
+          <textarea id="system-prompt" class="field w-full" rows="8" maxlength="4000"></textarea>
         </div>
       </div>
     </aside>
   </main>
 
-  <dialog id="preflight-dialog" class="panel p-6">
-    <h2 class="mb-3 text-xl font-bold">Preflight</h2>
-    <div id="preflight-results"></div>
-    <form method="dialog" class="mt-4 text-right"><button class="btn">Close</button></form>
+  <dialog id="preflight-dialog" class="panel">
+    <h2 class="line-below px-5 py-3 text-xl font-bold">Preflight</h2>
+    <div id="preflight-results" class="px-5 py-4"></div>
+    <form method="dialog" class="line-above px-5 py-3 text-right">
+      <button class="btn btn-primary">Close</button>
+    </form>
   </dialog>
 
   <script src="/static/app.js"></script>

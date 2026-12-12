@@ -62,8 +62,8 @@ function renderTimeline() {
         "button",
         { className: "stage", type: "button", onclick: () => selectStage(stage.id) },
         [
-          el("div", { className: "text-sm", text: `Stage ${stage.id}` }),
-          el("div", { className: "font-bold", text: stage.name }),
+          el("span", { className: "stage-number", text: String(stage.id) }),
+          el("span", { className: "stage-name", text: stage.name }),
         ],
       );
       if (stage.id === state.stage) button.setAttribute("aria-current", "step");
@@ -122,6 +122,7 @@ function renderControls() {
 function selectStage(id) {
   state.stage = id;
   const stage = stageById(id);
+  $("crumb").textContent = `Stage ${id}`;
   renderTimeline();
   renderLens(stage);
   renderPrompts(stage);
@@ -211,7 +212,7 @@ function fillAnswer(card, result) {
   if (guardrail?.status === "masked") {
     nodes.push(
       el("p", {
-        className: "muted text-sm",
+        className: "muted",
         text: `The model received: ${result.displayed_question}`,
       }),
     );
@@ -265,7 +266,7 @@ async function ask(text, runs = 1) {
     const run = !state.compare && runs > 1 ? `, run ${index + 1}` : "";
     const title = `Stage ${id}: ${stageById(id).short_name}${run}`;
     return el("article", { className: "answer" }, [
-      el("h3", { className: "muted text-sm", text: title }),
+      el("h3", { className: "muted", text: title }),
     ]);
   });
   const grid = el("div", { className: "mt-3 grid gap-3" }, cards);
@@ -378,7 +379,7 @@ async function start() {
   const { config } = state;
   state.systemPrompt = config.default_system_prompt;
   $("system-prompt").value = state.systemPrompt;
-  $("model").textContent = `${config.model_id} in ${config.region}`;
+  $("model").textContent = `${config.model_id} | ${config.region}`;
   for (const stage of config.stages) state.temperatures[stage.id] = stage.default_temperature;
   for (const [id, selected] of [["compare-left", 1], ["compare-right", 3]]) {
     $(id).replaceChildren(
